@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.kotlin.serialization)
+
 }
 
 android {
@@ -57,4 +59,14 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+
+    implementation(libs.okhttp)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.serialization)
+    implementation(libs.serialization.json)
+
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network)
+    implementation(libs.hilt.viewmodel.compose)
+    implementation(libs.lifecycle.runtime.compose)
 }
