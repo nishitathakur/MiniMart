@@ -67,7 +67,7 @@ fun HomeScreen(onProductClick: (Int) -> Unit,
                     items(
                         state.data,
                         key = { it.id }) { product ->
-                        ProductGrid(state.data, favoriteIds, favoritesViewModel::toggle, onProductClick)                    }
+                        ProductGrid(product, favoriteIds, favoritesViewModel::toggle, onProductClick)                    }
                 }
             }
 

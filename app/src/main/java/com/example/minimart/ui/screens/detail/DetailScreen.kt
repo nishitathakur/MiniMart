@@ -64,8 +64,7 @@ fun DetailScreen(
 
         when (val state = uiState) {
             UiState.Loading -> LoadingState(modifier)
-            is UiState.Error ->
-                MessageState(state.message, modifier, viewModel::loadProduct)
+            is UiState.Error -> MessageState(state.message, modifier, viewModel::loadProduct)
             is UiState.Success -> ProductContent(state.data, modifier)
             UiState.Empty -> MessageState("No Product Found", modifier)
         }

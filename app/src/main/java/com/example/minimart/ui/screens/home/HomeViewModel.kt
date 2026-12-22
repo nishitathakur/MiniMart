@@ -35,6 +35,9 @@ class HomeViewModel @Inject constructor(
     var query by mutableStateOf("")
         private set
 
+    var isRefreshing by mutableStateOf(false)
+        private set
+
     private val retryCount = MutableStateFlow(0)
 
     private val searchQuery = snapshotFlow {
@@ -46,19 +49,27 @@ class HomeViewModel @Inject constructor(
         this.query = query
     }
 
+
     val uiState: StateFlow<UiState<List<Product>>> = combine(searchQuery,retryCount){ query, _ -> query }
         .flatMapLatest { query ->
             flow{
+                if (!isRefreshing) emit(UiState.Loading)
                 emit(UiState.Loading)
                 emit(loadProducts(query))
+                isRefreshing = false
             }
         }.stateIn(viewModelScope, SharingStarted.Lazily, UiState.Loading)
-
-
 
     fun retry() {
         retryCount.value++
     }
+
+    fun refresh() {
+            isRefreshing = true
+            retryCount.value++
+
+    }
+
     private suspend fun loadProducts(query : String) : UiState<List<Product>> = try{
         val products =  if (query.isEmpty())repository.getProducts()
         else repository.searchProducts(query)
