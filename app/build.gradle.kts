@@ -69,4 +69,5 @@ dependencies {
     implementation(libs.coil.network)
     implementation(libs.hilt.viewmodel.compose)
     implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.material.icons.core)
 }

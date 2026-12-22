@@ -1,56 +1,75 @@
 package com.example.minimart.ui.screens.home
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import coil3.network.HttpException
 import com.example.minimart.data.model.Product
 import com.example.minimart.data.repository.ProductRepository
+import com.example.minimart.ui.screens.common.UiState
+import com.example.minimart.ui.screens.common.toUserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.serialization.SerializationException
 import okio.IOException
 import javax.inject.Inject
 
-sealed interface HomeUiState {
-    data object Loading : HomeUiState
-    data class Success(val products : List<Product>) : HomeUiState
-    data object Empty : HomeUiState
-    data class Error(val message : String) : HomeUiState
-
-}
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val repository: ProductRepository
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
-    val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
+    var query by mutableStateOf("")
+        private set
 
-    init {
-        loadProducts()
+    private val retryCount = MutableStateFlow(0)
+
+    private val searchQuery = snapshotFlow {
+        query.trim()
+    }.debounce { if (it.isEmpty()) 0L else 400L }
+        .distinctUntilChanged()
+
+    fun onQueryChange(query: String) {
+        this.query = query
     }
 
-    fun loadProducts(){
-        viewModelScope.launch {
-
-            _uiState.value = HomeUiState.Loading
-            _uiState.value = try {
-                val products = repository.getProducts()
-                if (products.isEmpty()) HomeUiState.Empty else HomeUiState.Success(products)
-            } catch (e : IOException) {
-                HomeUiState.Error("No internet connection. Check your network and try again.")
-            } catch (e : HttpException) {
-                HomeUiState.Error("Server error : ${e.message}")
-            } catch (e : SerializationException) {
-                HomeUiState.Error("We couldn't read the server's response.")
+    val uiState: StateFlow<UiState<List<Product>>> = combine(searchQuery,retryCount){ query, _ -> query }
+        .flatMapLatest { query ->
+            flow{
+                emit(UiState.Loading)
+                emit(loadProducts(query))
             }
-        }
+        }.stateIn(viewModelScope, SharingStarted.Lazily, UiState.Loading)
+
+
+
+    fun retry() {
+        retryCount.value++
     }
-
-
+    private suspend fun loadProducts(query : String) : UiState<List<Product>> = try{
+        val products =  if (query.isEmpty())repository.getProducts()
+        else repository.searchProducts(query)
+        if (products.isEmpty()) UiState.Empty else UiState.Success(products)
+        } catch (e : CancellationException) {
+            throw e
+        } catch (e : Exception) {
+        UiState.Error(e.toUserMessage())
+    }
 
 }
+
+
+
