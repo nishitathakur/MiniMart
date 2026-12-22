@@ -1,4 +1,4 @@
-package com.example.minimart.ui.screens.home.components
+package com.example.minimart.ui.screens.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding

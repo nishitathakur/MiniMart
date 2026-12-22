@@ -1,4 +1,4 @@
-package com.example.minimart.ui.screens.home.components
+package com.example.minimart.ui.screens.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,7 +17,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun LoadingState(modifier: Modifier){
+fun LoadingState(modifier: Modifier = Modifier){
     Box(modifier.fillMaxSize(),
         contentAlignment = Alignment.Center){
 
@@ -29,7 +29,7 @@ fun LoadingState(modifier: Modifier){
 @Composable
 fun MessageState(
     message : String,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     onRetry : (() -> Unit)? = null
 ){
 

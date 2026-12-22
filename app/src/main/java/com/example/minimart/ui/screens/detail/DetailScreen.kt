@@ -22,8 +22,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.example.minimart.data.model.Product
 import com.example.minimart.ui.screens.common.UiState
-import com.example.minimart.ui.screens.home.components.LoadingState
-import com.example.minimart.ui.screens.home.components.MessageState
+import com.example.minimart.ui.screens.components.FavoriteButton
+import com.example.minimart.ui.screens.components.LoadingState
+import com.example.minimart.ui.screens.components.MessageState
+import com.example.minimart.ui.screens.favorites.FavoritesViewModel
 
 import java.util.Locale
 
@@ -32,8 +34,10 @@ import java.util.Locale
 fun DetailScreen(
     onBack: () -> Unit,
     viewModel: DetailViewModel = hiltViewModel(),
+    favoritesViewModel: FavoritesViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val favoriteIds by favoritesViewModel.favoriteIds.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -44,6 +48,15 @@ fun DetailScreen(
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
+                actions = {
+                    val product = (uiState as? UiState.Success)?.data
+                    if (product != null) {
+                        FavoriteButton(
+                            isFavorite = product.id in favoriteIds,
+                            onClick = { favoritesViewModel.toggle(product) },
+                        )
+                    }
+                }
             )
         },
     ) { padding ->
