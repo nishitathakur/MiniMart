@@ -23,7 +23,7 @@ private val tabs = listOf(
 )
 
 @Composable
-fun MiniMartNavHost() {
+fun MiniMartNavHost(darkTheme: Boolean,onToggleTheme: () -> Unit) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -35,39 +35,66 @@ fun MiniMartNavHost() {
     Scaffold(
         bottomBar = {
             if (tabs.any { it.first == currentRoute }) {
-                NavigationBar {
+                ShortNavigationBar {
                     tabs.forEach { (route, label, icon) ->
-                        NavigationBarItem(
+                        ShortNavigationBarItem(
                             selected = currentRoute == route,
                             onClick = {
                                 navController.navigate(route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
+                                    popUpTo(
+                                        navController.graph.findStartDestination().id
+                                    ) {
                                         saveState = true
                                     }
                                     launchSingleTop = true
                                     restoreState = true
                                 }
                             },
-                            icon = { Icon(icon, contentDescription = null) },
-                            label = { Text(label) },
+                            icon = {
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = null
+                                )
+                            },
+                            label = {
+                                Text(text = label)
+                            }
                         )
                     }
                 }
             }
-        },
-    ) { padding ->
+        }
+    ) { innerPadding ->
         NavHost(
             navController = navController,
             startDestination = "home",
-            modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+            modifier = Modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
         ) {
-            composable("home") { HomeScreen(onProductClick = openProduct) }
-            composable("favorites") { FavoritesScreen(onProductClick = openProduct) }
+            composable("home") {
+                HomeScreen(
+                    onProductClick = openProduct,
+                    darkTheme = darkTheme,
+                    onToggleTheme = onToggleTheme
+                )
+            }
+
+            composable("favorites") {
+                FavoritesScreen(onProductClick = openProduct)
+            }
+
             composable(
                 route = "detail/{productId}",
-                arguments = listOf(navArgument("productId") { type = NavType.IntType }),
+                arguments = listOf(
+                    navArgument("productId") {
+                        type = NavType.IntType
+                    }
+                )
             ) {
-                DetailScreen(onBack = { navController.navigateUp() })
+                DetailScreen(
+                    onBack = { navController.navigateUp() }
+                )
             }
         }
     }

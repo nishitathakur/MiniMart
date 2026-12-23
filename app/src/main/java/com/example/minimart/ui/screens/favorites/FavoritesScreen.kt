@@ -54,26 +54,13 @@ fun FavoritesScreen(
             UiState.Empty -> MessageState("No Product Found", modifier)
             is UiState.Error -> MessageState(state.message, modifier)
             is UiState.Success ->
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = 150.dp),
+                ProductGrid(
+                    products = state.data,
+                    favoriteIds = favoriteIds,
+                    onFavoriteClick = viewModel::toggle,
+                    onProductClick = onProductClick,
                     modifier = modifier,
-                    contentPadding = PaddingValues(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(20.dp)
-                ) {
-                    items(
-                        items = state.data,
-                        key = { it.id }
-                    ) { product ->
-
-                        ProductGrid(
-                            product = product,
-                            favoriteIds = favoriteIds,
-                            onFavoriteClick = viewModel::toggle,
-                            onProductClick = onProductClick
-                        )
-                    }
-                }
+                )
 
         }
     }

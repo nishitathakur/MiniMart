@@ -22,9 +22,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.example.minimart.data.model.Product
+import com.example.minimart.ui.theme.MiniMartTheme
 import java.util.Locale
 
 @Composable
@@ -68,6 +70,19 @@ fun FavoriteButton(isFavorite: Boolean, onClick: () -> Unit, modifier: Modifier 
             imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
             contentDescription = if (isFavorite) "Remove from favourites" else "Add to favourites",
             tint = if (isFavorite) Color.Red else Color.Gray,
+        )
+    }
+}
+
+@Preview(showBackground = true, widthDp = 180)
+@Composable
+private fun ProductCardPreview() {
+    MiniMartTheme {
+        ProductCard(
+            product = Product(1, "Ceramic Vase", "A vase", 45.0, 4.5, ""),
+            isFavorite = true,
+            onFavoriteClick = {},
+            onClick = {},
         )
     }
 }
